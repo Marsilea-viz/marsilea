@@ -132,6 +132,7 @@ class Numbers(_BarBase):
         bar = ax.bar if orient == "v" else ax.barh
         if orient == "h":
             data = data[::-1]
+            color = color[::-1]
         self.bars = bar(
             np.arange(0, lim) + 0.5, data, self.width, color=color, **self.options
         )
