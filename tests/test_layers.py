@@ -96,6 +96,14 @@ def test_layers_in_clusterboard_split():
     mesh.render()
 
 
+def test_marker_legend_matches_plot_size():
+    # draw() uses `size` as a PathCollection area (points**2), so the legend
+    # Line2D needs the matching diameter, not the raw area.
+    p = Marker("o", color="red", size=36)
+    handle = p.legend(0, 0, 1, 1)
+    assert handle.get_markersize() == 6
+
+
 def _right_angle_corner(tri):
     # The right-angle vertex is the one shared by the two legs, i.e. the one
     # whose x matches one neighbour and whose y matches the other.
