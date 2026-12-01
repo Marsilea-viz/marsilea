@@ -290,3 +290,42 @@ def test_stackbar_plain_array(data_2d, rng):
 def test_stackbar_plain_array_too_few_colors(rng):
     with pytest.raises(ValueError, match="number of colors"):
         mp.StackBar(rng.random((3, 6)), colors=["red", "blue"])
+
+# --- Forest Plot ---
+
+
+def test_forest_plot(data_2d):
+    data = pd.DataFrame({
+        "estimate": [0.8, 1.2, 1.5, 0.9, 1.1, 1.4, 0.7, 1.3],
+        "lower": [0.5, 0.9, 1.1, 0.6, 0.8, 1.0, 0.4, 1.0],
+        "upper": [1.1, 1.5, 1.9, 1.2, 1.4, 1.8, 1.0, 1.6],
+    })
+
+    h = ma.Heatmap(data_2d)
+    h.add_left(mp.ForestPlot(data))
+    h.render()
+
+
+def test_forest_plot_top(data_2d):
+    data = np.array([
+    [0.8, 0.5, 1.1],
+    [1.2, 0.9, 1.5],
+    [1.5, 1.1, 1.9],
+    [0.9, 0.6, 1.2],
+    [1.1, 0.8, 1.4],
+    [1.4, 1.0, 1.8],
+])
+
+    h = ma.Heatmap(data_2d)
+    h.add_top(mp.ForestPlot(data))
+    h.render()
+
+
+def test_forest_plot_invalid_data():
+    data = np.array([
+        [0.8, 0.9, 1.1],
+        [1.2, 0.9, 1.5],
+    ])
+
+    with pytest.raises(ValueError):
+        mp.ForestPlot(data)

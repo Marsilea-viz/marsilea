@@ -26,6 +26,7 @@ __all__ = [
     "Image",
     "Emoji",
     "Range",
+    "ForestPlot",
 ]
 
 from ._seaborn import Bar, Box, Boxen, Violin, Point, Strip, Swarm
@@ -39,3 +40,4 @@ from .text import Labels, AnnoLabels, Title, Chunk, FixedChunk
 from .images import Emoji, Image
 from .area import Area
 from .range import Range
+from .forest import ForestPlot
