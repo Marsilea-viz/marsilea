@@ -176,7 +176,8 @@ class Deformation:
         if order is None:
             order = np.arange(len(breakpoints) + 1)
         state.split_order = order
-        state.plan = None
+        # the leaf order of an unsplit axis does not apply to the chunks
+        state.invalidate()
 
     @staticmethod
     def _check_cuts(axis, cuts, n):

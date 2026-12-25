@@ -310,3 +310,23 @@ def test_chunk_order_moves_data_and_ratios_together():
     chunks = deform.transform_row(np.arange(N))
     assert [c.tolist() for c in chunks] == [[3, 4, 5, 6, 7], [0, 1, 2]]
     assert deform.row_ratios.tolist() == [len(c) for c in chunks]
+
+
+def test_split_after_clustering_was_computed():
+    """Splitting an axis that was already clustered must cluster again per chunk."""
+    data = np.random.default_rng(0).normal(size=(10, 4))
+    cuts = [4, 8]
+
+    expected = Deformation(data)
+    expected.set_cluster(row=True)
+    expected.set_split_row(cuts)
+
+    deform = Deformation(data)
+    deform.set_cluster(row=True)
+    deform.transform_row(np.arange(10))  # computes the order of the unsplit rows
+    deform.set_split_row(cuts)
+
+    chunks = deform.transform_row(np.arange(10))
+    for chunk, expected_chunk in zip(chunks, expected.transform_row(np.arange(10))):
+        np.testing.assert_array_equal(chunk, expected_chunk)
+    assert sorted(np.concatenate(chunks)) == list(range(10))
