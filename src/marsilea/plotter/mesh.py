@@ -65,7 +65,7 @@ class MeshBase(RenderPlan):
     render_main = True
     _legend_kws = {}
 
-    def _process_cmap(self, data, vmin, vmax, cmap, norm, center):
+    def _process_cmap(self, data, vmin, vmax, cmap, norm, center, mask=None):
         self.cmap = "coolwarm" if cmap is None else cmap
         self.norm = norm
 
@@ -78,6 +78,11 @@ class MeshBase(RenderPlan):
 
         if center is not None:
             self.norm = TwoSlopeNorm(center, vmin=vmin, vmax=vmax)
+
+        # Take open limits from all the data now. Left open, they are set by
+        # whatever uses the norm first: the legend, or one block of a split.
+        if isinstance(self.norm, Normalize) and not self.norm.scaled():
+            self.norm.autoscale_None(np.ma.masked_invalid(_mask_data(data, mask)))
 
 
 class ColorMesh(MeshBase):
@@ -191,7 +196,7 @@ class ColorMesh(MeshBase):
                 self.annotated_texts = annot
         self.fmt = ".2g" if fmt is None else fmt
         self.annot_kws = {} if annot_kws is None else annot_kws
-        self._process_cmap(data, vmin, vmax, cmap, norm, center)
+        self._process_cmap(data, vmin, vmax, cmap, norm, center, mask)
 
         self.set_label(label, label_loc, label_props)
         self.set_data(self.data, self.annotated_texts)
