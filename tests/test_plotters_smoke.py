@@ -291,6 +291,54 @@ def test_stackbar_plain_array_too_few_colors(rng):
     with pytest.raises(ValueError, match="number of colors"):
         mp.StackBar(rng.random((3, 6)), colors=["red", "blue"])
 
+
+# --- Color limits ---
+
+
+@pytest.mark.parametrize("legend", [False, True])
+@pytest.mark.parametrize("split", [False, True])
+@pytest.mark.parametrize(
+    "options",
+    [
+        lambda: {"center": 0},
+        lambda: {"norm": mcolors.Normalize()},
+        lambda: {"norm": mcolors.LogNorm()},
+    ],
+    ids=["center", "Normalize", "LogNorm"],
+)
+def test_heatmap_color_limits_cover_all_data(options, split, legend):
+    # The first block only spans 1 to 2, the largest value is in the second.
+    data = np.array([[1.0, 2.0], [2.0, 1.0], [4.0, 100.0], [0.5, 50.0]])
+    kws = options()
+    h = ma.Heatmap(data, **kws)
+    if split:
+        h.cut_rows([2])
+    if legend:
+        h.add_legends()
+    h.render()
+    for ax in np.ravel(h.get_main_ax()):
+        norm = ax.collections[0].norm
+        assert norm.vmax == 100
+        # all values are above the center, which then sits in the middle
+        assert norm.vmin == (-100 if "center" in kws else 0.5)
+
+
+def test_sized_heatmap_color_limits_cover_all_data():
+    color = np.array([[-1.0, 1.0], [1.0, -1.0], [-10.0, 20.0], [5.0, -5.0]])
+    h = ma.SizedHeatmap(np.abs(color), color=color, center=0)
+    h.cut_rows([2])
+    h.render()
+    for ax in np.ravel(h.get_main_ax()):
+        norm = ax.collections[0].norm
+        assert (norm.vmin, norm.vmax) == (-10, 20)
+
+
+def test_color_limits_skip_masked_and_nan_cells():
+    data = np.array([[-1.0, 1.0], [np.nan, 3.0], [-2.0, 100.0]])
+    mesh = mp.ColorMesh(data, center=0, mask=data == 100)
+    assert (mesh.norm.vmin, mesh.norm.vmax) == (-2, 3)
+
+
 # --- Forest Plot ---
 
 
